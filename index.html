@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>光·遇国服活动日历</title>
+<meta name="claude:search" content="光·遇国服（网易）活动日历与倒计时，显示进行中和即将开始的活动。">
+<style>
+:root{--bg:#eef3fb;--card:#fff;--fg:#1d2740;--mute:#5c6785;--accent:#a85f00;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11172a;--card:#1c2440;--fg:#eef1fa;--mute:#a4aecb;--accent:#ffc66b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11172a;--card:#1c2440;--fg:#eef1fa;--mute:#a4aecb;--accent:#ffc66b;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;line-height:1.5}
+main{max-width:520px;margin:auto;padding:20px 16px}
+h1{font-size:1.4rem;margin:0}h2{font-size:1rem;margin:22px 0 8px}
+p{margin:4px 0;color:var(--mute);font-size:.85rem}
+article{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+article b{display:block}article span{color:var(--accent);font-weight:600;font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<h1>🕯️ 光·遇国服活动日历</h1>
+<p>网易国服 · 时间按你设备的时区显示 · 资料查询日期：2026/12/13</p>
+<h2>进行中</h2><div id="now"></div>
+<h2>即将开始</h2><div id="next"></div>
+<p>活动可能临时调整，请以游戏内公告为准。珍珠季结束日期来自玩家百科，12月24日的复刻时刻按常规周期推算。</p>
+</main>
+<script>
+const E=[
+["珍珠季","10-22T00:00","2027-01-13T23:59"],
+["复刻先祖","12-10T06:00","12-14T12:00"],
+["时装节","12-03T00:00","12-16T23:59"],
+["宴会节","12-19T00:00","2027-01-08T23:59"],
+["复刻先祖","12-24T06:00","12-28T12:00"]
+];
+const t=s=>new Date((s.startsWith("20")?s:"2026-"+s)+":00+08:00");
+const f=d=>d.toLocaleString("zh-CN",{month:"numeric",day:"numeric",weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false});
+const left=ms=>{const h=Math.floor(ms/36e5);return h>=24?Math.floor(h/24)+" 天 "+h%24+" 小时":h+" 小时 "+Math.floor(ms/6e4)%60+" 分"};
+function draw(){
+  const n=Date.now(),a=[],b=[];
+  E.map(([name,s,e])=>({name,s:t(s),e:t(e)})).sort((x,y)=>x.s-y.s).forEach(v=>{
+    const one=+v.s===+v.e;
+    if(n<v.s) b.push(`<article><b>${v.name}</b><span>还有 ${left(v.s-n)}开始</span><p>${f(v.s)}${one?"":" ～ "+f(v.e)}</p></article>`);
+    else if(n<v.e) a.push(`<article><b>${v.name}</b><span>剩 ${left(v.e-n)}</span><p>到 ${f(v.e)}</p></article>`);
+  });
+  document.getElementById("now").innerHTML=a.join("")||"<p>目前没有</p>";
+  document.getElementById("next").innerHTML=b.join("")||"<p>清单里的活动都开始了，请更新资料。</p>";
+}
+draw();setInterval(draw,60000);
+</script>
+</body>
+</html>
